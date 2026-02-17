@@ -1,5 +1,6 @@
 package io.jetbrains.remote_executor.domain;
 
+import io.jetbrains.remote_executor.DTOs.TaskResponse;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -48,5 +49,22 @@ public class Task {
         if (createdAt == null) {
             createdAt = Instant.now();
         }
+    }
+
+    public TaskResponse mapToResponse() {
+        TaskResponse response = new TaskResponse();
+        response.setTaskId(this.getId());
+        response.setStatus(this.getStatus().name());
+
+        // Only show output if it exists
+        response.setOutputLog(this.getOutputLog());
+
+        response.setSubmittedAt(this.getCreatedAt().toString());
+
+        if (this.getFinishedAt() != null) {
+            response.setFinishedAt(this.getFinishedAt().toString());
+        }
+
+        return response;
     }
 }
