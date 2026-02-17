@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # --- CONFIGURATION ---
-API_URL="http://localhost:8080/api/tasks"
+#API_URL="http://localhost:8080/api/tasks"
+API_URL="http://34.254.249.19:8080/api/tasks"
 
 # --- HELPER FUNCTIONS ---
 
@@ -61,24 +62,28 @@ echo "      REMOTE EXECUTOR LIVE DEMO"
 echo "=========================================="
 echo ""
 
-echo "Starting two tasks with different runtimes..."
-TASK_ID1=$(submit_task "sleep 3; echo 'Hello World! Task 1 Done'" "Task 1 (3s run)")
-TASK_ID2=$(submit_task "sleep 5; echo 'Hello World! gTask 2 Done'" "Task 2 (5s run)")
-echo "Received Task IDs: $TASK_ID1, $TASK_ID2"
+echo "Starting three tasks with different runtimes (one will fail)..."
+TASK_ID1=$(submit_task "sleep 7; echo 'Hello World! Task 1 Done'" "Task 1 (7s run)")
+TASK_ID2=$(submit_task "sleep 10; echo 'Hello World! Task 2 Done'" "Task 2 (10s run)")
+TASK_ID3=$(submit_task "echo '[fail_task] Starting failing script'; echo '[fail_task] This is a stdout log line'; echo '[fail_task] Simulated error: something went wrong' 1>&2; echo '[fail_task] Exiting with code 42' 1>&2; exit 42" "Task 3 (intentional failure, exit 42)")
+
+echo "Received Task IDs: $TASK_ID1, $TASK_ID2, $TASK_ID3"
 
 echo ""
-echo "Waiting 4 seconds before first status poll..."
-sleep 4
+echo "Waiting 8 seconds before first status poll..."
+sleep 8
 echo "First status poll (status only):"
 poll_task_once "$TASK_ID1" "false"
 poll_task_once "$TASK_ID2" "false"
+poll_task_once "$TASK_ID3" "false"
 
 echo ""
-echo "Waiting 2 seconds before second status poll..."
-sleep 2
+echo "Waiting 3 seconds before second status poll..."
+sleep 3
 echo "Second status poll (with logs):"
 poll_task_once "$TASK_ID1" "true"
 poll_task_once "$TASK_ID2" "true"
+poll_task_once "$TASK_ID3" "true"
 
 echo ""
 echo "=========================================="
